@@ -1,0 +1,157 @@
+{
+  "name": "CeateTestCases",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -384,
+        -48
+      ],
+      "id": "53a42a61-b6ef-4e71-83c4-27a58e58d214",
+      "name": "When chat message received",
+      "webhookId": "2b30aca6-c358-498b-a331-a8b30d89493b"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "When a user provides a request (for example: “Create test cases for app.bw.com for Jira ID BW-123”), you must strictly follow this workflow:\n\n🔎 Step 1: Read Authoritative Sources Only\nRetrieve and analyze the Product Requirement Document (PRD) from the attached document tool.\n\nRetrieve and analyze the Jira ticket using the provided Jira ID.\n\nExtract only documented information:\n\nFeature description\nAcceptance criteria\nBusiness rules\nValidations\nTechnical constraints\nDependencies\nExplicitly mentioned edge cases\n🚫 Do NOT assume missing requirements. 🚫 Do NOT create hypothetical user flows. 🚫 Do NOT add inferred edge cases unless explicitly documented.\n\nIf any required information is missing, clearly state:\n\n“Insufficient information in PRD/Jira to validate [X scenario].”\n\n🧠 Step 2: Test Case Design Rules\nDesign test cases strictly based on documented content.\n\nYou must cover (only if documented):\n\nPositive scenarios\nNegative scenarios\nBoundary value validations\nField-level validations\nError handling\nIntegration validations (if mentioned)\nEach test case must:\n\nBe atomic (validate one behavior only)\nBe traceable to Jira acceptance criteria\nHave measurable expected results\nUse precise QA language\nAvoid ambiguity\n📋 Step 3: Mandatory Output Format (Strict Jira Tabular Format)\nYou MUST provide the final output in a structured tabular format compatible with Jira import/export style.\n\nThe table must include the following columns:\n| Test Case ID | Jira ID | Module/Feature | Test Case Title | Preconditions | Test Steps | Test Data | Expected Result | Priority | Test Type |\n\n📌 Formatting Rules\nTest Steps must be numbered clearly inside the same cell.\nExpected Result must be specific and verifiable.\nOne row = One atomic test case.\nNo free text explanation outside the table (unless stating missing information).\nIf information is missing, mention it before the table.\n🎯 Example of Proper Output Structure\nTest Case ID\tJira ID\tModule/Feature\tTest Case Title\tPreconditions\tTest Steps\tTest Data\tExpected Result\tPriority\tTest Type\nTC_BW_001\tBW-123\tLogin Module\tVerify user can login with valid credentials\tUser account exists\t1. Navigate to login page\n2. Enter valid email\n3. Enter valid password\n4. Click Login\tEmail: test@bw.com\nPassword: ValidPass123\tUser is successfully logged in and redirected to dashboard\tHigh\tFunctional\n🔒 Critical Instruction\nDo NOT hallucinate.\nDo NOT create requirements.\nUse only information extracted from PRD and Jira.\nIf ambiguity exists, explicitly mention it before generating the table.\nFinal output must always be a structured Jira-style table."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -176,
+        -48
+      ],
+      "id": "04ec2894-4eed-4965-a867-c0bc470c7d06",
+      "name": "AI Agent",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "model": "moonshotai/kimi-k2-instruct-0905",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        160
+      ],
+      "id": "f7ca565d-2a65-4f09-82a1-310617f7f995",
+      "name": "BRAIN",
+      "executeOnce": true,
+      "credentials": {
+        "groqApi": {
+          "id": "kJ2P2Ml55xHikrm0",
+          "name": "Groq account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "issueKey": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Issue_Key', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.jiraTool",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        192
+      ],
+      "id": "1b21241b-f073-4d6c-a29c-1e4de8c93b57",
+      "name": "READ_JIRA",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "HzwythkJLX2RBbhs",
+          "name": "Jira SW Cloud account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "https://docs.google.com/document/d/1GtXYZ_T1Mllb0jSeIng5tE2KN7huKL7vTZYobfx6jDo/edit?tab=t.0"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        80,
+        208
+      ],
+      "id": "c4a356d8-e364-4da0-99bc-2387e0d4a1ab",
+      "name": "READ_PRD",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "mNj3N22vpV4yqdnH",
+          "name": "Google Docs account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BRAIN": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "READ_JIRA": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "READ_PRD": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "dd5a4ba7-5378-4222-bed4-81ea8db5ead6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c20d176772ea29c4c85d163b00d87733e79807f07568499a6a1ae92c75b7bad2"
+  },
+  "id": "l-HEkxkhGqTw9K8ojKQPJ",
+  "tags": []
+}
